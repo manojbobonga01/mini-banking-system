@@ -1,0 +1,90 @@
+import streamlit as st
+import json
+import os
+
+DATA_FILE = "data.json"
+
+# Load data
+def load_data():
+    if os.path.exists(DATA_FILE):
+        with open(DATA_FILE, "r") as file:
+            return json.load(file)
+    return {}
+
+# Save data
+def save_data(data):
+    with open(DATA_FILE, "w") as file:
+        json.dump(data, file)
+
+accounts = load_data()
+
+st.title("🏦 Mini Banking System")
+
+menu = ["Create Account", "Deposit", "Withdraw", "Check Balance"]
+choice = st.sidebar.selectbox("Menu", menu)
+
+# Create Account
+if choice == "Create Account":
+    st.subheader("Create New Account")
+
+    name = st.text_input("Enter Name")
+    acc_no = st.text_input("Enter Account Number")
+
+    if st.button("Create"):
+        if acc_no in accounts:
+            st.error("Account already exists")
+        else:
+            accounts[acc_no] = {
+                "name": name,
+                "balance": 0
+            }
+            save_data(accounts)
+            st.success("Account Created Successfully")
+
+# Deposit
+elif choice == "Deposit":
+    st.subheader("Deposit Money")
+
+    acc_no = st.text_input("Account Number")
+    amount = st.number_input("Amount", min_value=0)
+
+    if st.button("Deposit"):
+        if acc_no in accounts:
+            accounts[acc_no]["balance"] += amount
+            save_data(accounts)
+            st.success("Money Deposited")
+        else:
+            st.error("Account Not Found")
+
+# Withdraw
+elif choice == "Withdraw":
+    st.subheader("Withdraw Money")
+
+    acc_no = st.text_input("Account Number")
+    amount = st.number_input("Amount", min_value=0)
+
+    if st.button("Withdraw"):
+        if acc_no in accounts:
+            if accounts[acc_no]["balance"] >= amount:
+                accounts[acc_no]["balance"] -= amount
+                save_data(accounts)
+                st.success("Withdrawal Successful")
+            else:
+                st.error("Insufficient Balance")
+        else:
+            st.error("Account Not Found")
+
+# Check Balance
+elif choice == "Check Balance":
+    st.subheader("Check Balance")
+
+    acc_no = st.text_input("Account Number")
+
+    if st.button("Check"):
+        if acc_no in accounts:
+            st.info(
+                f"Name: {accounts[acc_no]['name']} | "
+                f"Balance: ₹{accounts[acc_no]['balance']}"
+            )
+        else:
+          
